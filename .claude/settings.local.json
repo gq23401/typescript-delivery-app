@@ -14,7 +14,9 @@
       "Bash(git remote add:*)",
       "Bash(git branch:*)",
       "Bash(git push:*)",
-      "Bash(git remote:*)"
+      "Bash(git remote:*)",
+      "Bash(timeout:*)",
+      "Bash(set:*)"
     ]
   }
 }

@@ -1,53 +1,142 @@
-# Getting Started with Create React App
+# Delivery Fee Calculator
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, interactive web application for calculating delivery fees based on cart value, distance, number of items, and time of delivery. Built with React, TypeScript, and Framer Motion for smooth animations.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Real-time Fee Calculation**: Instantly calculate delivery fees based on multiple factors
+- **Rush Hour Pricing**: Automatic 20% surcharge for Friday deliveries between 3-7 PM
+- **Responsive Design**: Works seamlessly on desktop and mobile devices
+- **Smooth Animations**: Beautiful UI transitions powered by Framer Motion
+- **Type-Safe**: Built with TypeScript for better code quality and developer experience
+- **Comprehensive Testing**: Full test coverage with Jest and React Testing Library
 
-### `npm start`
+## Delivery Fee Rules
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Base Fee
+- €2 base fee for all deliveries
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Cart Value Surcharge
+- If cart value < €10, add €2 surcharge
+- If cart value < €10 and exactly 4 items, €2 surcharge only
+- Free delivery for cart value ≥ €100
 
-### `npm test`
+### Item Surcharge
+- €0.50 per item for orders with more than 4 items
+- Additional €1.20 bulk fee for orders with more than 12 items
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Distance Fee
+- €1 per 500m beyond the first 1000m
+- Maximum delivery fee capped at €15
 
-### `npm run build`
+### Rush Hour
+- 20% surcharge on Fridays between 15:00-19:00 (3 PM - 7 PM)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Tech Stack
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **Frontend**: React 18.3.1
+- **Language**: TypeScript 5.9.3
+- **Styling**: CSS with animations
+- **Animations**: Framer Motion 12.25.0
+- **Icons**: React Icons 5.3.0
+- **Build Tool**: Create React App
+- **Testing**: Jest, React Testing Library
+- **Package Manager**: npm
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Installation
 
-### `npm run eject`
+1. Clone the repository:
+```bash
+git clone https://github.com/gq23401/delivery-fee-app.git
+cd delivery-fee-app
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+2. Install dependencies:
+```bash
+npm install
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+3. Start the development server:
+```bash
+npm start
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Usage
 
-## Learn More
+1. Enter the cart value in euros
+2. Input the delivery distance in meters
+3. Specify the number of items in the cart
+4. Select the day of the week (0=Sunday, 6=Saturday)
+5. Enter the delivery hour (0-23)
+6. Click "Calculate Delivery price" to see the result
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Testing
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Run the test suite:
+```bash
+npm test
+```
 
-### Code Splitting
+Run tests in watch mode:
+```bash
+npm test -- --watchAll=false
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Building for Production
+
+```bash
+npm run build
+```
+
+This creates an optimized production build in the `build` folder.
+
+## Project Structure
+
+```
+src/
+├── App.css              # Main styles
+├── App.tsx              # Main application component
+├── App.test.tsx         # App component tests
+├── index.tsx            # Application entry point
+├── reportWebVitals.ts   # Performance monitoring
+├── types/
+│   └── index.ts         # TypeScript type definitions
+└── utilityFunctions.ts  # Business logic functions
+    └── utilityFunctions.test.ts # Utility function tests
+```
+
+## API Reference
+
+### `getSurCharge(cartValue: number, cartCount: number): number`
+Calculates the base surcharge based on cart value and item count.
+
+### `cartQuantity(cartCount: number): number`
+Calculates additional fees for items beyond the threshold.
+
+### `splitDist(distance: number, cartValue: number, cartCount: number): number`
+Main function that calculates the total delivery fee including all factors.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature-name`
+3. Make your changes and add tests
+4. Run tests: `npm test`
+5. Commit your changes: `git commit -am 'Add feature'`
+6. Push to the branch: `git push origin feature-name`
+7. Submit a pull request
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Acknowledgments
+
+- Built as a demonstration of modern React development practices
+- Inspired by real-world delivery fee calculation systems
+- Uses open-source libraries and tools
 
 ### Analyzing the Bundle Size
 

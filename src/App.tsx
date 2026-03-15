@@ -10,6 +10,8 @@ const App: React.FC = () => {
     cartValue: null,
     distance: null,
     cartQuantity: null,
+    dayOfWeek: null,
+    hour: null,
   });
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
   const [timeStamp] = useState<string>(new Date().toDateString());
@@ -27,66 +29,22 @@ const App: React.FC = () => {
     const distance = formInputs.distance ? parseFloat(formInputs.distance) : null;
     const cartValue = formInputs.cartValue ? parseFloat(formInputs.cartValue) : null;
     const cartQuantity = formInputs.cartQuantity ? parseInt(formInputs.cartQuantity, 10) : null;
+    const dayOfWeek = formInputs.dayOfWeek ? parseInt(formInputs.dayOfWeek, 10) : null;
+    const hour = formInputs.hour ? parseInt(formInputs.hour, 10) : null;
 
     // Check if all inputs are valid numbers
-    if (!distance || !cartValue || !cartQuantity) {
+    if (!distance || !cartValue || !cartQuantity || dayOfWeek === null || hour === null) {
       return;
     }
 
-    const checkDate = new Date().getDay();
-    const checkHours = new Date().getHours();
+    let fee = splitDist(distance, cartValue, cartQuantity);
 
-    if (
-      distance &&
-      cartValue &&
-      cartQuantity &&
-      checkDate === 5 &&
-      checkHours === 15
-    ) {
-      setDeliveryFee(splitDist(distance, cartValue, cartQuantity) * 1.2);
-    } else if (
-      distance &&
-      cartValue &&
-      cartQuantity &&
-      checkDate === 5 &&
-      checkHours === 16
-    ) {
-      setDeliveryFee(splitDist(distance, cartValue, cartQuantity) * 1.2);
-    } else if (
-      distance &&
-      cartValue &&
-      cartQuantity &&
-      checkDate === 5 &&
-      checkHours === 17
-    ) {
-      setDeliveryFee(splitDist(distance, cartValue, cartQuantity) * 1.2);
-    } else if (
-      distance &&
-      cartValue &&
-      cartQuantity &&
-      checkDate === 5 &&
-      checkHours === 18
-    ) {
-      setDeliveryFee(splitDist(distance, cartValue, cartQuantity) * 1.2);
-    } else if (
-      distance &&
-      cartValue &&
-      cartQuantity &&
-      checkDate === 5 &&
-      checkHours === 19
-    ) {
-      setDeliveryFee(splitDist(distance, cartValue, cartQuantity) * 1.2);
-    } else if (
-      distance &&
-      cartValue &&
-      cartQuantity &&
-      checkDate !== 5 &&
-      checkHours >= 0
-    ) {
-      setDeliveryFee(splitDist(distance, cartValue, cartQuantity));
-    } else if (cartValue >= 100) {
-      setDeliveryFee(0);
+    // Friday rush hour: 3-7 PM (15-19), multiply by 1.2
+    if (dayOfWeek === 5 && hour >= 15 && hour <= 19) {
+      fee *= 1.2;
     }
+
+    setDeliveryFee(fee);
   };
 
   return (
@@ -158,6 +116,40 @@ const App: React.FC = () => {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.5, delay: 0.6 }}
         >
+          <label htmlFor="dayOfWeek">Day of Week (0-6, 0=Sunday):</label>
+          <input
+            id="dayOfWeek"
+            type="number"
+            min="0"
+            max="6"
+            value={formInputs.dayOfWeek || ''}
+            onChange={handleInputChange('dayOfWeek')}
+          />
+        </motion.div>
+
+        <motion.div
+          className="input-wrapper"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, delay: 0.7 }}
+        >
+          <label htmlFor="hour">Hour (0-23):</label>
+          <input
+            id="hour"
+            type="number"
+            min="0"
+            max="23"
+            value={formInputs.hour || ''}
+            onChange={handleInputChange('hour')}
+          />
+        </motion.div>
+
+        <motion.div
+          className="input-wrapper"
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, delay: 0.8 }}
+        >
           <label htmlFor="timeStamp">Time:</label>
           <input id="timeStamp" value={timeStamp} disabled />
           <span>
@@ -173,7 +165,7 @@ const App: React.FC = () => {
           whileTap={{ scale: 0.95 }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.7 }}
+          transition={{ duration: 0.5, delay: 0.9 }}
         >
           Calculate Delivery price
         </motion.button>

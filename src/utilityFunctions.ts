@@ -32,22 +32,20 @@ export const getSurCharge = (cartValue: number, cartCount: number): number => {
 /**
  * Calculate additional fees based on item count
  */
-export const cartQuantity = (cartCount: number, feeFunc: number): number => {
+export const cartQuantity = (cartCount: number): number => {
   const itemsOverThreshold = cartCount - ITEM_THRESHOLD;
 
-  if (itemsOverThreshold === 0) {
-    return feeFunc;
+  if (itemsOverThreshold <= 0) {
+    return 0;
   }
 
-  if (itemsOverThreshold >= 1) {
-    return itemsOverThreshold * ITEM_FEE;
+  const itemFee = itemsOverThreshold * ITEM_FEE;
+
+  if (cartCount > 12) {
+    return itemFee + BULK_FEE;
   }
 
-  if (itemsOverThreshold >= 1 && cartCount > 12) {
-    return (itemsOverThreshold * ITEM_FEE) + BULK_FEE;
-  }
-
-  return 0;
+  return itemFee;
 };
 
 /**
@@ -58,13 +56,17 @@ export function splitDist(
   cartValue: number,
   cartCount: number
 ): number {
+  if (cartValue >= CART_FREE_THRESHOLD) {
+    return 0;
+  }
+
   let newDistance_Value: number;
   const nextBaseFee = getSurCharge(cartValue, cartCount);
-  const nextCartCount = cartQuantity(cartCount, getSurCharge(cartValue, cartCount));
+  const nextCartCount = cartQuantity(cartCount);
 
-  if (distance === DISTANCE_THRESHOLD || distance < DISTANCE_THRESHOLD) {
+  if (distance <= DISTANCE_THRESHOLD) {
     return nextBaseFee + nextCartCount;
-  } else if (distance > DISTANCE_THRESHOLD && cartValue !== 100) {
+  } else {
     const extraDistance = distance - DISTANCE_THRESHOLD;
     const extraDistanceCount: number[] = [];
 
@@ -72,16 +74,12 @@ export function splitDist(
       extraDistanceCount.push(i);
     }
 
-    newDistance_Value = extraDistanceCount.length + nextBaseFee;
-  } else if (cartValue >= CART_FREE_THRESHOLD) {
-    return 0;
+    newDistance_Value = extraDistanceCount.length + nextBaseFee + nextCartCount;
   }
 
-  if (newDistance_Value! > MAX_DELIVERY_FEE) {
+  if (newDistance_Value > MAX_DELIVERY_FEE) {
     return MAX_DELIVERY_FEE;
-  } else if (newDistance_Value! > 0 && cartValue >= CART_FREE_THRESHOLD) {
-    return 0;
-  } else {
-    return newDistance_Value!;
   }
+
+  return newDistance_Value;
 }
