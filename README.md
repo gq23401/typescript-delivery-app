@@ -138,6 +138,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Inspired by real-world delivery fee calculation systems
 - Uses open-source libraries and tools
 
+*Last updated: March 15, 2026*
+
 ### Analyzing the Bundle Size
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
