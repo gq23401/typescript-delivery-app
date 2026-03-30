@@ -1,4 +1,4 @@
-import React, { useState, ChangeEvent } from 'react';
+import React, { useState, useCallback, ChangeEvent } from 'react';
 import { motion } from 'framer-motion';
 import { BsCalendarDay } from 'react-icons/bs';
 import { splitDist } from './utilityFunctions';
@@ -14,7 +14,7 @@ const App: React.FC = () => {
     hour: null,
   });
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
-  const [timeStamp] = useState<string>(new Date().toDateString());
+  const timeStamp = new Date().toDateString();
 
   const handleInputChange = (field: keyof FormInputs) =>
     (event: ChangeEvent<HTMLInputElement>): void => {
@@ -24,15 +24,13 @@ const App: React.FC = () => {
       }));
     };
 
-  const getDelivery = (): void => {
-    // Parse and validate inputs
+  const getDelivery = useCallback((): void => {
     const distance = formInputs.distance ? parseFloat(formInputs.distance) : null;
     const cartValue = formInputs.cartValue ? parseFloat(formInputs.cartValue) : null;
     const cartQuantity = formInputs.cartQuantity ? parseInt(formInputs.cartQuantity, 10) : null;
     const dayOfWeek = formInputs.dayOfWeek ? parseInt(formInputs.dayOfWeek, 10) : null;
     const hour = formInputs.hour ? parseInt(formInputs.hour, 10) : null;
 
-    // Check if all inputs are valid numbers
     if (!distance || !cartValue || !cartQuantity || dayOfWeek === null || hour === null) {
       return;
     }
@@ -41,11 +39,11 @@ const App: React.FC = () => {
 
     // Friday rush hour: 3-7 PM (15-19), multiply by 1.2
     if (dayOfWeek === 5 && hour >= 15 && hour <= 19) {
-      fee *= 1.2;
+      fee = Math.round(fee * 1.2 * 100) / 100;
     }
 
     setDeliveryFee(fee);
-  };
+  }, [formInputs]);
 
   return (
     <>
@@ -158,9 +156,7 @@ const App: React.FC = () => {
         </motion.div>
 
         <motion.button
-          onClick={() => {
-            getDelivery();
-          }}
+          onClick={getDelivery}
           whileHover={{ scale: 1.05, boxShadow: '0 10px 30px rgba(123, 97, 255, 0.4)' }}
           whileTap={{ scale: 0.95 }}
           initial={{ opacity: 0, y: 20 }}

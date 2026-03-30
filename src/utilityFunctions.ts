@@ -68,13 +68,9 @@ export function splitDist(
     return nextBaseFee + nextCartCount;
   } else {
     const extraDistance = distance - DISTANCE_THRESHOLD;
-    const extraDistanceCount: number[] = [];
+    const extraDistanceCount = Math.ceil(extraDistance / DISTANCE_INCREMENT);
 
-    for (let i = 0; i < extraDistance; i += DISTANCE_INCREMENT) {
-      extraDistanceCount.push(i);
-    }
-
-    newDistance_Value = extraDistanceCount.length + nextBaseFee + nextCartCount;
+    newDistance_Value = extraDistanceCount + nextBaseFee + nextCartCount;
   }
 
   if (newDistance_Value > MAX_DELIVERY_FEE) {
